@@ -1,0 +1,11 @@
+package com.foodorder.food_ordering_system.dto;
+
+import jakarta.validation.constraints.NotBlank;
+import lombok.Data;
+
+@Data
+public class CategoryRequest {
+
+    @NotBlank(message = "Category name is required")
+    private String name;
+}
