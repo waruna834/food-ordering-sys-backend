@@ -3,6 +3,7 @@ package com.foodorder.food_ordering_system.service;
 import com.foodorder.food_ordering_system.dto.OrderRequest;
 import com.foodorder.food_ordering_system.entity.*;
 import com.foodorder.food_ordering_system.enums.OrderStatus;
+import com.foodorder.food_ordering_system.exception.ResourceNotFoundException;
 import com.foodorder.food_ordering_system.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -23,7 +24,7 @@ public class OrderService {
     public Order placeOrder(Long userId, OrderRequest request) {
 
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found: " + userId));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found: " + userId));
 
         // Build order items and calculate total
         List<OrderItem> orderItems = request.getItems().stream().map(itemReq -> {
@@ -42,15 +43,17 @@ public class OrderService {
         // Build and save order
         Order order = Order.builder()
                 .user(user)
-                .status(OrderStatus.PLACED)
+                .status(OrderStatus.PENDING)
                 .totalAmount(totalAmount)
                 .orderItems(orderItems)
+                .address(request.getAddress())
+                .phone(request.getPhone())
                 .build();
 
-        // Link each order item back to the order
+        // Link each order item back to the order before saving
+        orderItems.forEach(item -> item.setOrder(order));
+        
         Order savedOrder = orderRepository.save(order);
-        orderItems.forEach(item -> item.setOrder(savedOrder));
-        orderRepository.save(savedOrder);
 
         logger.info("Order placed for user: {}, total: {}", userId, totalAmount);
         return savedOrder;
@@ -66,7 +69,7 @@ public class OrderService {
 
     public Order getOrderById(Long orderId) {
         return orderRepository.findById(orderId)
-                .orElseThrow(() -> new RuntimeException("Order not found: " + orderId));
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found: " + orderId));
     }
 
     public Order updateOrderStatus(Long orderId, OrderStatus status) {

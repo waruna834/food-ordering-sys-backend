@@ -1,5 +1,6 @@
 package com.foodorder.food_ordering_system.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -16,6 +17,7 @@ public class OrderItem {
     private Long id;
 
     // Many Order Items belong to One Order
+    @JsonIgnore
     @ManyToOne
     @JoinColumn(name = "order_id", nullable = false)
     private Order order;

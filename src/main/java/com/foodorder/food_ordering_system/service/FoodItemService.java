@@ -4,6 +4,7 @@ import com.foodorder.food_ordering_system.dto.FoodItemRequest;
 import com.foodorder.food_ordering_system.entity.Category;
 import com.foodorder.food_ordering_system.entity.FoodItem;
 import com.foodorder.food_ordering_system.enums.FoodStatus;
+import com.foodorder.food_ordering_system.exception.ResourceNotFoundException;
 import com.foodorder.food_ordering_system.repository.FoodItemRepository;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -39,7 +40,7 @@ public class FoodItemService {
 
     public FoodItem getFoodItemById(Long id) {
         return foodItemRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Food item not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Food item not found with id: " + id));
     }
 
     public List<FoodItem> getFoodItemsByCategory(Long categoryId) {

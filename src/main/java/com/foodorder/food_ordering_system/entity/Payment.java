@@ -1,6 +1,7 @@
 package com.foodorder.food_ordering_system.entity;
 
 import com.foodorder.food_ordering_system.enums.PaymentStatus;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
@@ -18,6 +19,7 @@ public class Payment {
     private Long id;
 
     // One Payment belongs to One Order
+    @JsonIgnore
     @OneToOne
     @JoinColumn(name = "order_id", nullable = false)
     private Order order;

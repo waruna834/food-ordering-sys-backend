@@ -1,5 +1,6 @@
 package com.foodorder.food_ordering_system.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 import java.util.List;
@@ -20,6 +21,7 @@ public class Category {
     private String name;
 
     // One Category has Many Food Items
+    @JsonIgnore
     @OneToMany(mappedBy = "category", cascade = CascadeType.ALL)
     private List<FoodItem> foodItems;
 }

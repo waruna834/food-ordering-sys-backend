@@ -3,6 +3,8 @@ package com.foodorder.food_ordering_system.service;
 import com.foodorder.food_ordering_system.dto.*;
 import com.foodorder.food_ordering_system.entity.Cart;
 import com.foodorder.food_ordering_system.entity.User;
+import com.foodorder.food_ordering_system.exception.DuplicateResourceException;
+import com.foodorder.food_ordering_system.exception.ResourceNotFoundException;
 import com.foodorder.food_ordering_system.repository.CartRepository;
 import com.foodorder.food_ordering_system.repository.UserRepository;
 import com.foodorder.food_ordering_system.security.JwtUtil;
@@ -30,7 +32,7 @@ public class AuthService {
 
         // Check if email already exists
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new RuntimeException("Email already registered: " + request.getEmail());
+            throw new DuplicateResourceException("Email already registered: " + request.getEmail());
         }
 
         // Build and save new user with hashed password
@@ -70,7 +72,7 @@ public class AuthService {
 
         // Get user details for response
         User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
         logger.info("User logged in: {}", request.getEmail());
         return new AuthResponse(token, user.getEmail(), user.getRole().name());

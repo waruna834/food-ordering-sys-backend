@@ -2,6 +2,8 @@ package com.foodorder.food_ordering_system.service;
 
 import com.foodorder.food_ordering_system.dto.CategoryRequest;
 import com.foodorder.food_ordering_system.entity.Category;
+import com.foodorder.food_ordering_system.exception.DuplicateResourceException;
+import com.foodorder.food_ordering_system.exception.ResourceNotFoundException;
 import com.foodorder.food_ordering_system.repository.CategoryRepository;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -18,7 +20,7 @@ public class CategoryService {
 
     public Category createCategory(CategoryRequest request) {
         if (categoryRepository.existsByName(request.getName())) {
-            throw new RuntimeException("Category already exists: " + request.getName());
+            throw new DuplicateResourceException("Category already exists: " + request.getName());
         }
         Category category = Category.builder()
                 .name(request.getName())
@@ -33,7 +35,7 @@ public class CategoryService {
 
     public Category getCategoryById(Long id) {
         return categoryRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Category not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Category not found with id: " + id));
     }
 
     public Category updateCategory(Long id, CategoryRequest request) {

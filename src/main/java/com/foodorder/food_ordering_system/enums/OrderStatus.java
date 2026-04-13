@@ -1,8 +1,8 @@
 package com.foodorder.food_ordering_system.enums;
 
 public enum OrderStatus {
-    PLACED,
-    PREPARING,
+    PENDING,
+    CONFIRMED,
     DELIVERED,
     CANCELLED
 }

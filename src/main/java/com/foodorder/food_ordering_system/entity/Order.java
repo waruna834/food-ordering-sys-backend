@@ -31,6 +31,12 @@ public class Order {
 
     private LocalDateTime orderedAt;
 
+    @Column(nullable = false)
+    private String address;
+
+    @Column(nullable = false)
+    private String phone;
+
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
     private List<OrderItem> orderItems;
 

@@ -2,6 +2,8 @@ package com.foodorder.food_ordering_system.service;
 
 import com.foodorder.food_ordering_system.dto.CartItemRequest;
 import com.foodorder.food_ordering_system.entity.*;
+import com.foodorder.food_ordering_system.exception.ResourceNotFoundException;
+import com.foodorder.food_ordering_system.exception.UnauthorizedException;
 import com.foodorder.food_ordering_system.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -22,7 +24,7 @@ public class CartService {
     // Get cart by user ID
     public Cart getCartByUserId(Long userId) {
         return cartRepository.findByUserId(userId)
-                .orElseThrow(() -> new RuntimeException("Cart not found for user: " + userId));
+                .orElseThrow(() -> new ResourceNotFoundException("Cart not found for user: " + userId));
     }
 
     // Add item to cart
@@ -51,15 +53,36 @@ public class CartService {
         return getCartByUserId(userId);
     }
 
+    // Update item quantity in cart
+    public Cart updateItemQuantity(Long userId, Long cartItemId, Integer quantity) {
+        Cart cart = getCartByUserId(userId);
+        CartItem cartItem = cartItemRepository.findById(cartItemId)
+                .orElseThrow(() -> new ResourceNotFoundException("Cart item not found: " + cartItemId));
+
+        if (!cartItem.getCart().getId().equals(cart.getId())) {
+            throw new UnauthorizedException("Cart item does not belong to this user");
+        }
+
+        if (quantity <= 0) {
+            cartItemRepository.deleteById(cartItemId);
+        } else {
+            cartItem.setQuantity(quantity);
+            cartItemRepository.save(cartItem);
+        }
+
+        logger.info("Item quantity updated for user: {}", userId);
+        return getCartByUserId(userId);
+    }
+
     // Remove item from cart
     public Cart removeItemFromCart(Long userId, Long cartItemId) {
         Cart cart = getCartByUserId(userId);
         CartItem cartItem = cartItemRepository.findById(cartItemId)
-                .orElseThrow(() -> new RuntimeException("Cart item not found: " + cartItemId));
+                .orElseThrow(() -> new ResourceNotFoundException("Cart item not found: " + cartItemId));
 
         // Make sure the item belongs to this user's cart
         if (!cartItem.getCart().getId().equals(cart.getId())) {
-            throw new RuntimeException("Cart item does not belong to this user");
+            throw new UnauthorizedException("Cart item does not belong to this user");
         }
 
         cartItemRepository.deleteById(cartItemId);

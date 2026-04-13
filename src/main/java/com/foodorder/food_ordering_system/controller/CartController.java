@@ -1,6 +1,7 @@
 package com.foodorder.food_ordering_system.controller;
 
 import com.foodorder.food_ordering_system.dto.CartItemRequest;
+import com.foodorder.food_ordering_system.dto.UpdateCartItemRequest;
 import com.foodorder.food_ordering_system.entity.Cart;
 import com.foodorder.food_ordering_system.entity.User;
 import com.foodorder.food_ordering_system.service.CartService;
@@ -41,6 +42,16 @@ public class CartController {
             @Valid @RequestBody CartItemRequest request) {
         Long userId = getLoggedInUserId(userDetails);
         return ResponseEntity.ok(cartService.addItemToCart(userId, request));
+    }
+
+    // PUT /api/cart/update/{cartItemId} — Update item quantity
+    @PutMapping("/update/{cartItemId}")
+    public ResponseEntity<Cart> updateItemQuantity(
+            @AuthenticationPrincipal UserDetails userDetails,
+            @PathVariable Long cartItemId,
+            @Valid @RequestBody UpdateCartItemRequest request) {
+        Long userId = getLoggedInUserId(userDetails);
+        return ResponseEntity.ok(cartService.updateItemQuantity(userId, cartItemId, request.getQuantity()));
     }
 
     // DELETE /api/cart/remove/{cartItemId} — Remove item from cart

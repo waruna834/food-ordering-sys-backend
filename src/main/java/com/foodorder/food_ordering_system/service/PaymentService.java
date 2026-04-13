@@ -4,6 +4,8 @@ import com.foodorder.food_ordering_system.dto.PaymentRequest;
 import com.foodorder.food_ordering_system.entity.*;
 import com.foodorder.food_ordering_system.enums.OrderStatus;
 import com.foodorder.food_ordering_system.enums.PaymentStatus;
+import com.foodorder.food_ordering_system.exception.DuplicateResourceException;
+import com.foodorder.food_ordering_system.exception.ResourceNotFoundException;
 import com.foodorder.food_ordering_system.repository.PaymentRepository;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -25,7 +27,7 @@ public class PaymentService {
 
         // Check if payment already exists for this order
         if (paymentRepository.findByOrderId(order.getId()).isPresent()) {
-            throw new RuntimeException("Payment already processed for order: " + order.getId());
+            throw new DuplicateResourceException("Payment already processed for order: " + order.getId());
         }
 
         // Simulate payment processing
@@ -37,8 +39,8 @@ public class PaymentService {
                 .paidAt(LocalDateTime.now())
                 .build();
 
-        // Update order status to PREPARING after successful payment
-        orderService.updateOrderStatus(order.getId(), OrderStatus.PREPARING);
+        // Update order status to Pending after successful payment
+        orderService.updateOrderStatus(order.getId(), OrderStatus.PENDING);
 
         logger.info("Payment processed for order: {}", order.getId());
         return paymentRepository.save(payment);
@@ -46,6 +48,6 @@ public class PaymentService {
 
     public Payment getPaymentByOrderId(Long orderId) {
         return paymentRepository.findByOrderId(orderId)
-                .orElseThrow(() -> new RuntimeException("Payment not found for order: " + orderId));
+                .orElseThrow(() -> new ResourceNotFoundException("Payment not found for order: " + orderId));
     }
 }
